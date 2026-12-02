@@ -27,6 +27,12 @@ publishing the required packages for the target OS minor version and
 architecture. Availability does not imply each version has been integration
 tested with this role.
 
+Ubuntu 22.04 is supported through the Debian-family APT flow. PostgreSQL 15,
+16, 17 and 18 can be selected with `postgresql_version`, subject to
+[PGDG APT repository](https://apt.postgresql.org/) package availability for
+the target architecture. These versions have not all been integration tested
+with this role.
+
 | Distribution | Reported PostgreSQL version |
 | ------------ | --------------------------- |
 | RHEL 8.10 | 15 |
