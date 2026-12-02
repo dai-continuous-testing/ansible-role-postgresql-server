@@ -21,10 +21,16 @@ PGDG may stop publishing older minor versions, so check its
 Compatibility matrix
 --------------
 
-| Distribution | PostgreSQL |
-| ------------ | ---------- |
+Set `postgresql_version` to select the PostgreSQL major version. Versions 15,
+16, 17 and 18 are available through PGDG for RHEL 8 and 9, subject to PGDG
+publishing the required packages for the target OS minor version and
+architecture. Availability does not imply each version has been integration
+tested with this role.
+
+| Distribution | Reported PostgreSQL version |
+| ------------ | --------------------------- |
 | RHEL 8.10 | 15 |
-| RHEL 9.9 | 15 |
+| RHEL 9.9 | 15 (existing data directory) |
 
 
 Role Variables
@@ -33,7 +39,7 @@ Role Variables
 | Name | Description                                                | Type | Default | Required |
 |------|------------------------------------------------------------|:----:|:-----:|:-----:|
 | state | Should the application be present or absent                | present, absent | present | no |
-| postgresql_version | PostgreSQL version to install (check compatibility matrix) | string | 14 | no |
+| postgresql_version | PostgreSQL major version to install (subject to PGDG availability) | string | 14 | no |
 | postgresql_password | PostgresSQL user password for db connection                | string |  | yes |
 | postgresql_port | Default PostgresSQL port number                            | number | 5432 | no |
 | extra_postgresql_conf | Additional properties to be overriden in postgresql.conf   | dict | {} | no |
