@@ -24,33 +24,76 @@
 
 # required dependencies
 
-- name: Install epel-release
-  yum:
-    name: epel-release
-    state: present
-    lock_timeout: 180
-  become: yes
-
 - name: Add PostgreSQL repository
   yum_repository:
      name: postgresql
      description: postgresql yum repo
      baseurl: "{{ postgresql_yum_repository_baseurl }}"
      gpgkey: "{{ postgresql_yum_repository_gpgkey }}"
+     gpgcheck: yes
   register: add_postgres_repo
   become: yes
 
 - name: yum-clean-metadata
   command: yum clean metadata
-  args:
-    warn: no
   when: add_postgres_repo.changed
+  become: yes
+
+- name: Gather installed packages
+  package_facts:
+    manager: auto
+
+- name: Import the EPEL signing key
+  rpm_key:
+    key: "https://dl.fedoraproject.org/pub/epel/RPM-GPG-KEY-EPEL-{{ ansible_distribution_major_version }}"
+    fingerprint: "{{ {'8': '94E279EB8D8F25B21810ADF121EA45AB2F86D6A1', '9': 'FF8AD1344597106ECE813B918A3872BF3228467C'}[ansible_distribution_major_version] }}"
+    state: present
+  when: "'epel-release' not in ansible_facts.packages"
+  become: yes
+
+- name: Install epel-release
+  dnf:
+    name: "https://dl.fedoraproject.org/pub/epel/epel-release-latest-{{ ansible_distribution_major_version }}.noarch.rpm"
+    state: present
+    lock_timeout: 180
+    disable_gpg_check: no
+  when: "'epel-release' not in ansible_facts.packages"
+  become: yes
+
+- name: List available DNF modules on EL8
+  command: dnf -q module list
+  register: postgresql_dnf_modules
+  changed_when: false
+  check_mode: no
+  when: ansible_distribution_major_version == '8'
+  become: yes
+
+- name: Check PostgreSQL module state on EL8
+  stat:
+    path: /etc/dnf/modules.d/postgresql.module
+  register: postgresql_module_file
+  when: ansible_distribution_major_version == '8'
+  become: yes
+
+- name: Read PostgreSQL module state on EL8
+  slurp:
+    src: /etc/dnf/modules.d/postgresql.module
+  register: postgresql_module_state
+  when:
+    - ansible_distribution_major_version == '8'
+    - postgresql_module_file.stat.exists
+  become: yes
+
+- name: Disable the PostgreSQL module on EL8
+  command: dnf -qy module disable postgresql
+  when:
+    - ansible_distribution_major_version == '8'
+    - postgresql_dnf_modules.stdout is search('(?m)^postgresql\\s+')
+    - not postgresql_module_file.stat.exists or (postgresql_module_state.content | b64decode is not search('(?m)^\\s*state\\s*=\\s*disabled\\s*$'))
   become: yes
 
 - name: upate yum repolist
   command: yum repolist
-  args:
-    warn: no
   changed_when: no
   become: yes
 
@@ -64,7 +107,7 @@
 # disable selinux and firewalld
 
 - name: disable selinux
-  selinux:
+  ansible.posix.selinux:
     state: disabled
   become: yes
    
@@ -166,6 +209,13 @@
   become: yes
   when: old_services.stdout_lines | length > 0
 
+- name: Ensure PostgreSQL is started and enabled on boot.
+  service:
+    name: "{{ postgresql_service_name }}"
+    state: "started"
+    enabled: yes
+  become: yes
+
 # reload postgres config
 
 - name: Reload all conf files
@@ -176,13 +226,6 @@
   when: postgresql_configuration_1.changed or postgresql_configuration_2.changed
 
 # update postgres password
-
-- name: Ensure PostgreSQL is started and enabled on boot.
-  service:
-    name: "{{ postgresql_service_name }}"
-    state: "started"
-    enabled: yes
-  become: yes
 
 - name: Update the password of the postgres user
   command: psql -U postgres -d postgres -c "alter user postgres with password '{{ postgresql_password }}';"
