@@ -6,23 +6,6 @@ This role installs and uninstalls PostgreSQL for Linux hosts.
 Requirements
 ------------
 
-The deployment must provide a target Python interpreter compatible with both
-ansible-core and the operating system's DNF and SELinux Python bindings.
-Select it in inventory using `ansible_python_interpreter` when necessary.
-The RHEL task flow also requires the `ansible.posix` collection on the
-controller (`ansible-galaxy collection install ansible.posix`).
-
-| Target | Reported deployment combination |
-| ------ | ------------------------------- |
-| RHEL 8.10 | System platform-python 3.6 and ansible-core 2.16 or earlier |
-| RHEL 9.9 | Default Python 3.9 and ansible-core 2.18 |
-
-These are reported combinations, not a guarantee for every earlier core
-version. Ansible-core 2.16 is upstream end-of-life; consult the applicable
-[Ansible support matrix](https://docs.ansible.com/projects/ansible-core/2.16/reference_appendices/release_and_maintenance.html)
-and vendor support policy. A newer interpreter alone does not ensure the
-system DNF bindings are available to it.
-
 On RHEL, enable the necessary BaseOS and AppStream repositories and, where
 required, CodeReady Builder before running the role. The role installs the
 official [EPEL release package](https://docs.fedoraproject.org/en-US/epel/getting-started/)
@@ -38,14 +21,10 @@ PGDG may stop publishing older minor versions, so check its
 Compatibility matrix
 --------------
 
-| Distribution | PostgreSQL | Evidence |
-| ------------ | ---------- | -------- |
-| RHEL 8.10 | 15 | Reported in SA-63190 |
-| RHEL 9.9 | 15 | Reported in SA-63190 with an existing data directory |
-
-Fresh installation, rerun and uninstall on these systems require additional
-integration validation. Red Hat-family version 7 is unsupported. Debian and
-Ubuntu continue to use their existing APT task flow.
+| Distribution | PostgreSQL |
+| ------------ | ---------- |
+| RHEL 8.10 | 15 |
+| RHEL 9.9 | 15 |
 
 
 Role Variables
