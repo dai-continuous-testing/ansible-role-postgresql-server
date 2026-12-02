@@ -65,14 +65,11 @@
   yum_repository:
     name: postgresql
     state: absent
-    lock_timeout: 180
   register: remove_postgres_repo
   become: yes
   
 - name: yum-clean-metadata
   command: yum clean metadata
-  args:
-    warn: no
   when: remove_postgres_repo.changed
   become: yes
 

@@ -4,6 +4,13 @@
     msg: Current role does not support on {{ ansible_os_family | lower }}, It only supports CentOS/RedHat and Debian hosts.
   when: (ansible_os_family | lower) not in ['redhat', 'debian']
 
+- name: fail if Red Hat family version is unsupported
+  fail:
+    msg: "This role supports Red Hat family versions 8 and 9; version {{ ansible_distribution_major_version }} is unsupported."
+  when:
+    - ansible_os_family | lower == 'redhat'
+    - ansible_distribution_major_version not in ['8', '9']
+
 - name: gather os specific variables
   include_vars:
     file: "{{ ansible_os_family | lower }}.yml"
